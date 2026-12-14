@@ -11,12 +11,12 @@ following directory:
     
 For installation call pip with <x.y.z> being the Vimba version:
 
-    pip install '<path>/vmbpy-<x.y.z>-py3-none-any.whl
+    pip install "<path>/vmbpy-<x.y.z>-py3-none-win_amd64.whl"
 
 @author: Marc Hensel
 @contact: http://www.haw-hamburg.de/marc-hensel
-@copyright: 2025
-@version: 2025.03.17
+@copyright: 2026
+@version: 2026.12.14
 @license: CC BY-NC-SA 4.0, see https://creativecommons.org/licenses/by-nc-sa/4.0/deed.en
 """
 

@@ -1,5 +1,5 @@
 """
-Daheng Imaging Venus USB cameras for use with OpenCV.
+Daheng Imaging cameras with USB3 Vision interface for use with OpenCV.
 
 Requires Daheng Imaging's Galaxy SDK and gxipy library:
     
@@ -9,7 +9,7 @@ Requires Daheng Imaging's Galaxy SDK and gxipy library:
 @author: Marc Hensel
 @contact: http://www.haw-hamburg.de/marc-hensel
 @copyright: 2025
-@version: 2025.04.18
+@version: 2025.12.15
 @license: CC BY-NC-SA 4.0, see https://creativecommons.org/licenses/by-nc-sa/4.0/deed.en
 """
 
@@ -18,9 +18,10 @@ import gxipy as gx
 import numpy as np
 import cv2
 
-class DahengVenus(Camera):
+class DahengVision(Camera):
     """
-    Tested cameras:    
+    Tested cameras:
+        MER2-160-227U3C   (1440x1080, 1/2.9", 227 fps)
         VEN-161-61U3C-M01 (1440x1080, 1/2.9", 61 fps)
         VEN-505-36U3C-M01 (2592x1944, 1/2.8", 36.9 fps)
 
@@ -333,7 +334,7 @@ class DahengVenus(Camera):
 
         """
         assert mode in Camera.modes
-        self.__camera.ExposureAuto.set(DahengVenus.modes[mode])
+        self.__camera.ExposureAuto.set(DahengVision.modes[mode])
 
     # ---------- Gain ---------------------------------------------------------
     
@@ -352,7 +353,7 @@ class DahengVenus(Camera):
 
         """
         assert mode in Camera.modes
-        self.__camera.GainAuto.set(DahengVenus.modes[mode])
+        self.__camera.GainAuto.set(DahengVision.modes[mode])
 
     # ---------- White balance ------------------------------------------------
     
@@ -371,14 +372,14 @@ class DahengVenus(Camera):
 
         """
         assert mode in Camera.modes
-        self.__camera.BalanceWhiteAuto.set(DahengVenus.modes[mode])
+        self.__camera.BalanceWhiteAuto.set(DahengVision.modes[mode])
             
 # -----------------------------------------------------------------------------
 # Main (sample)
 # -----------------------------------------------------------------------------
 
 if __name__ == '__main__':
-    camera = DahengVenus()
+    camera = DahengVision()
     camera.show_stream()
     camera.release()
  
