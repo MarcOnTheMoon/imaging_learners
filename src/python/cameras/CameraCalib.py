@@ -1,14 +1,15 @@
 """
 Camera calibration using ChArUco boards.
 
-Requires OpenCV library with contributions:
+Requires OpenCV library with contributions, only (without "standard" OpenCV):
     
+    pip uninstall opencv-python
     pip install opencv-contrib-python
 
 @author: Marc Hensel
 @contact: http://www.haw-hamburg.de/marc-hensel
-@copyright: 2025
-@version: 2025.03.06
+@copyright: 2026
+@version: 2026.12.14
 @license: CC BY-NC-SA 4.0, see https://creativecommons.org/licenses/by-nc-sa/4.0/deed.en
 """
 
@@ -111,10 +112,11 @@ class CameraCalib():
         marker_image = cv2.resize(marker_image, None, fx=0.5, fy=0.5, interpolation=cv2.INTER_LINEAR)
         cv2.imshow('Detected ArUco markers', marker_image)
 
-        # Add ChArUco corners and ids
+        # Add corresponding 3D and 2D points
         if ids is not None and len(corners) > 3:
-            self.__charuco_corners.append(corners)
-            self.__charuco_ids.append(ids)
+            object_points, image_points = self.__board.matchImagePoints(corners, ids)
+            self.__all_object_points.append(object_points)
+            self.__all_image_points.append(image_points)
             print(f'Added {len(ids)} ChArUco corners')
         else:
             print('Not enough corners detected')
@@ -154,9 +156,9 @@ class CameraCalib():
         print('| <Esc> : Save calibration to file          |')
         print('+-------------------------------------------+')
         
-        # Init calibration data
-        self.__charuco_ids = []
-        self.__charuco_corners = []
+        # Init corresponding points
+        self.__all_object_points = []
+        self.__all_image_points = []
 
         # Create image window
         window_name = camera.get_name() + " ('c': add image, <Esc>: stop acquisition)"
@@ -181,7 +183,7 @@ class CameraCalib():
         
         # Calculate calibration
         image_size = frame.shape[0:2]
-        result, camera_matrix, dist_coeffs, rvecs, tvecs = cv2.aruco.calibrateCameraCharuco(self.__charuco_corners, self.__charuco_ids, self.__board, image_size, None, None)
+        rms, camera_matrix, dist_coeffs, rvecs, tvecs = (cv2.calibrateCamera(self.__all_object_points, self.__all_image_points, image_size, None, None))
         
         # Write camera matrix and distortion coefficients to file
         self.__save_to_file(path, camera_name, lens_name, camera_matrix, dist_coeffs)
@@ -273,31 +275,39 @@ class CameraCalib():
 if __name__ == '__main__':
     from AlliedAlvium import AlliedAlvium
     from BaslerAce import BaslerAce
-    from DahengVenus import DahengVenus
+    from DahengVision import DahengVision
     from CameraCV import CameraCV
     
     # =========================================================================
     # ========== Setup ========================================================
     # =========================================================================
-    camera_type = 'Alvium'          # Valid: 'Alvium', 'Ace', 'Venus'
+    camera_type     = 'Basler'              # 'Allied', 'Basler', or 'Daheng'
+    model_name      = 'Ace-acA1920-40uc'    # See, e.g., below
+    lens_name       = 'Fujinon-f12.5'       # See, e.g., below
     is_create_board = False
-    is_calibrate = False
-    is_demonstrate = True
+    is_calibrate    = True
+    is_demonstrate  = True
+    # =========================================================================
+    # ========== Cameras in portfolio =========================================
+    # =========================================================================
+    # Allied Vision: Alvium1800-U319C, Alvium1800-U500C
+    # Basler: Ace-acA1920-40uc
+    # Daheng Imaging: MER2-160-227U3C, VEN-161-61U3C, VEN-505-36U3C
+    # =========================================================================
+    # ========== Lenses in portfolio ==========================================
+    # =========================================================================
+    # Fujinon: Fujinon-f12.5
+    # Kowa: Kowa-f3.5mm, Kowa-f4.5mm, Kowa-f6mm, Kowa-f12mm, Kowa-f4.4-11mm
+    # VA Imaging: VA-f4mm, VA-f6mm
     # =========================================================================
     
     # Open camera
-    if camera_type == 'Alvium':
+    if camera_type == 'Allied':
         camera = AlliedAlvium()
-        model_name = 'Alvium1800-U319C'
-        lens_name = 'Kowa-f4.5'
-    if camera_type == 'Ace':
+    elif camera_type == 'Basler':
         camera = BaslerAce()
-        model_name = 'Ace-acA1920-40uc'
-        lens_name = 'Kowa-f4.5'
-    if camera_type == 'Venus':
-        camera = DahengVenus()
-        model_name = 'VEN-161-61U3C'
-        lens_name = 'Raspi-f6mm'
+    elif camera_type == 'Daheng':
+        camera = DahengVision()
     else:
         camera = CameraCV(camera_id=0)
         model_name = 'OpenCV-VideoCapture'
